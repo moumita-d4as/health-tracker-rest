@@ -4,8 +4,8 @@ info:
   title: Health Tracker API
   description: This API provides endpoints for handling CRUD operations on the Health Tracker data.
   contact:
-    name: your name
-    email: studentnumber@setu.ie
+    name: Moumita Das
+    email: 20120254@setu.ie
 paths:
   /api/users:
     get:
@@ -17,13 +17,48 @@ paths:
               schema:
                 type: array
                 items:
-                  properties:
-                    id:
-                      type: integer
-                      example: 3232
-                    name:
-                      type: string
-                      example: Joe Soap
-                    email:
-                      type: string
-                      example: joe@soap.com
+                  $ref: '#/components/schemas/User'
+    post:
+      description: Add a user to the app
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+      responses:
+        200:
+          description: The user has been created
+  /api/users/{user-id}:
+    get:
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+      responses:
+        200:
+          description: This is a specifc user in the app
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+components:
+  parameters:
+    UserIdPath:
+      in: path
+      name: user-id
+      description: User id path parameter
+      required: true
+      schema:
+        type: integer
+        example: 3232
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 3232
+        name:
+          type: string
+          example: Joe Soap
+        email:
+          type: string
+          example: joe@soap.com
