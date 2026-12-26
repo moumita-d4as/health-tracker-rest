@@ -1,4 +1,5 @@
 openapi: 3.0.0
+
 info:
   version: 1.0.0
   title: Health Tracker API
@@ -6,50 +7,233 @@ info:
   contact:
     name: Moumita Das
     email: 20120254@setu.ie
+
 paths:
+
   /api/users:
     get:
+      summary: Get all users
       responses:
-        200:
-          description: This is a list of the users in the app
+        '200':
+          description: A list of users
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: '#/components/schemas/User'
+
     post:
-      description: Add a user to the app
+      summary: Create a user
       requestBody:
+        required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/User'
       responses:
-        200:
-          description: The user has been created
-  /api/users/{user-id}:
-    get:
-      parameters:
-        - $ref: '#/components/parameters/UserIdPath'
-      responses:
-        200:
-          description: This is a specifc user in the app
+        '201':
+          description: User created
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
+
+  /api/users/email/{email}:
+    get:
+      summary: Get a user by email
+      parameters:
+        - $ref: '#/components/parameters/EmailPath'
+      responses:
+        '200':
+          description: User found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: User not found
+
+  /api/users/{user-id}:
+    get:
+      summary: Get a user by ID
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+      responses:
+        '200':
+          description: User found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: User not found
+
+    delete:
+      summary: Delete a user
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+      responses:
+        '204':
+          description: User deleted
+        '404':
+          description: User not found
+
+    patch:
+      summary: Update a user
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdate'
+      responses:
+        '200':
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: User not found
+
+  /api/users/{user-id}/activities:
+    get:
+      summary: Get activities for a user
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+      responses:
+        '200':
+          description: List of activities for the user
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Activity'
+        '404':
+          description: User not found
+
+    delete:
+      summary: Delete all activities for a user
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+      responses:
+        '204':
+          description: User activities deleted
+        '404':
+          description: User not found
+
+  /api/activities:
+    get:
+      summary: Get all activities
+      responses:
+        '200':
+          description: List of activities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Activity'
+
+    post:
+      summary: Create an activity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivityCreate'
+      responses:
+        '201':
+          description: Activity created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Activity'
+
+  /api/activities/{activity-id}:
+    get:
+      summary: Get an activity by ID
+      parameters:
+        - $ref: '#/components/parameters/ActivityIdPath'
+      responses:
+        '200':
+          description: Activity found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Activity'
+        '404':
+          description: Activity not found
+
+    delete:
+      summary: Delete an activity
+      parameters:
+        - $ref: '#/components/parameters/ActivityIdPath'
+      responses:
+        '204':
+          description: Activity deleted
+        '404':
+          description: Activity not found
+
+    patch:
+      summary: Update an activity
+      parameters:
+        - $ref: '#/components/parameters/ActivityIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivityUpdate'
+      responses:
+        '200':
+          description: Activity updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Activity'
+        '404':
+          description: Activity not found
+
 components:
+
   parameters:
+
     UserIdPath:
       in: path
       name: user-id
-      description: User id path parameter
+      description: User ID path parameter
       required: true
       schema:
         type: integer
         example: 3232
+
+    EmailPath:
+      in: path
+      name: email
+      description: User email path parameter
+      required: true
+      schema:
+        type: string
+        format: email
+        example: joe@soap.com
+
+    ActivityIdPath:
+      in: path
+      name: activity-id
+      description: Activity ID path parameter
+      required: true
+      schema:
+        type: integer
+        example: 101
+
   schemas:
+
     User:
       type: object
       properties:
@@ -61,4 +245,55 @@ components:
           example: Joe Soap
         email:
           type: string
+          format: email
           example: joe@soap.com
+
+    UserUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Joe Smith
+        email:
+          type: string
+          format: email
+          example: joe@smith.com
+
+    Activity:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 101
+        name:
+          type: string
+          example: Running
+        duration:
+          type: integer
+          description: Duration in minutes
+          example: 30
+
+    ActivityCreate:
+      type: object
+      required:
+        - name
+        - duration
+      properties:
+        name:
+          type: string
+          example: Running
+        duration:
+          type: integer
+          description: Duration in minutes
+          example: 30
+
+    ActivityUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Cycling
+        duration:
+          type: integer
+          description: Duration in minutes
+          example: 45
