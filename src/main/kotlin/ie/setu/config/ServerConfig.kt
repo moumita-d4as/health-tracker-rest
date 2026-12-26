@@ -9,22 +9,23 @@ class ServerConfig {
     fun startJavalinService(): Javalin {
 
         val app = Javalin.create { config ->
-
             config.routes.exception(Exception::class.java) { e, ctx ->
                 e.printStackTrace()
-                ctx.status(500)
             }
-
             config.routes.error(404) { ctx ->
                 ctx.json("404 - Not Found")
             }
-
             registerRoutes(config)
-
-        }.start(7001)
-
+        }.start(getRemoteAssignedPort())
 
         return app
+    }
+
+    private fun getRemoteAssignedPort(): Int {
+        val remotePort = System.getenv("PORT")
+        return if (remotePort != null) {
+            Integer.parseInt(remotePort)
+        } else 8080
     }
 
     private fun registerRoutes(config: JavalinConfig) {

@@ -18,8 +18,6 @@ object HealthTrackerController {
         val user = userDao.findById(ctx.pathParam("user-id").toInt())
         if (user != null) {
             ctx.json(user)
-        } else {
-            ctx.status(404)
         }
     }
 
@@ -27,34 +25,27 @@ object HealthTrackerController {
         val mapper = jacksonObjectMapper()
         val user = mapper.readValue<User>(ctx.body())
         userDao.save(user)
-        ctx.status(201)
         ctx.json(user)
     }
 
     fun getUserByEmail(ctx: Context) {
-        val user = userDao.findByEmail(ctx.pathParam("email"))
-        if (user != null) ctx.json(user) else ctx.status(404)
+        val email = ctx.pathParam("email")
+        val user = userDao.findByEmail(email)
+        if (user != null) {
+            ctx.json(user)
+        }
     }
 
     fun deleteUser(ctx: Context) {
-        val id = ctx.pathParam("user-id").toInt()
-        if (userDao.findById(id) == null) {
-            ctx.status(404)
-            return
-        }
-        userDao.delete(id)
-        ctx.status(204)
+        val userId = ctx.pathParam("user-id").toInt()
+        userDao.delete(userId)
     }
 
     fun updateUser(ctx: Context) {
-        val id = ctx.pathParam("user-id").toInt()
-        if (userDao.findById(id) == null) {
-            ctx.status(404)
-            return
-        }
-        val user = jacksonObjectMapper().readValue<User>(ctx.body())
-        userDao.update(id, user)
-        ctx.status(204)
+        val userId = ctx.pathParam("user-id").toInt()
+        val mapper = jacksonObjectMapper()
+        val userUpdates = mapper.readValue<User>(ctx.body())
+        userDao.update(userId, userUpdates)
     }
 
 }
