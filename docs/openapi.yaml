@@ -1,30 +1,38 @@
 openapi: 3.0.0
+
 info:
   version: 1.0.0
-  title: Health Tracker API
-  description: This API provides endpoints for handling CRUD operations on the Health Tracker data.
+  title: Health Tracker REST API
+  description: >
+    This API manages health tracker user profiles and physical activity
+    records. It supports creating, retrieving, updating and deleting
+    records, including activity duration and calorie information.
   contact:
     name: Moumita Das
     email: 20120254@setu.ie
+
 servers:
   - url: http://localhost:7001
+    description: Local development server
+
 paths:
   /api/users:
     get:
       tags: [Users]
-      summary: List all users
+      summary: Retrieve all registered users
       responses:
         '200':
-          description: This is a list of the users in the app
+          description: A list of registered user profiles
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: '#/components/schemas/User'
+
     post:
       tags: [Users]
-      summary: Add a user to the app
+      summary: Register a new user
       requestBody:
         required: true
         content:
@@ -32,47 +40,41 @@ paths:
             schema:
               $ref: '#/components/schemas/User'
       responses:
-        '201':
-          description: The user has been created
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '409':
-          $ref: '#/components/responses/Conflict'
+        '200':
+          description: The user profile was created
 
   /api/users/email/{email}:
     get:
       tags: [Users]
-      summary: Get a user by email
+      summary: Find a user by email address
       parameters:
         - $ref: '#/components/parameters/EmailPath'
       responses:
         '200':
-          description: The user with this email
+          description: The user matching the supplied email address
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
-        '404':
-          $ref: '#/components/responses/NotFound'
 
   /api/users/{user-id}:
-    parameters:                # shared by every method on this path
+    parameters:
       - $ref: '#/components/parameters/UserIdPath'
+
     get:
       tags: [Users]
-      summary: Get a user by id
+      summary: Retrieve a user by ID
       responses:
         '200':
-          description: This is a specific user in the app
+          description: The requested user profile
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
-        '404':
-          $ref: '#/components/responses/NotFound'
+
     patch:
       tags: [Users]
-      summary: Update some fields of a user
+      summary: Update an existing user profile
       requestBody:
         required: true
         content:
@@ -80,32 +82,26 @@ paths:
             schema:
               $ref: '#/components/schemas/User'
       responses:
-        '204':
-          description: The user has been updated
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
+        '200':
+          description: The user update request was processed
+
     delete:
       tags: [Users]
-      summary: Delete a user
+      summary: Remove a user profile
       responses:
-        '204':
-          description: The user has been deleted
-        '404':
-          $ref: '#/components/responses/NotFound'
+        '200':
+          description: The user deletion request was processed
 
   /api/users/{user-id}/activities:
     parameters:
       - $ref: '#/components/parameters/UserIdPath'
+
     get:
       tags: [Activities]
-      summary: List a user's activities
+      summary: Retrieve activity records for a user
       responses:
         '200':
-          description: The user's activities (may be empty)
+          description: A list of the user's activities
           content:
             application/json:
               schema:
@@ -114,30 +110,33 @@ paths:
                   $ref: '#/components/schemas/Activity'
         '404':
           $ref: '#/components/responses/NotFound'
+
     delete:
       tags: [Activities]
-      summary: Delete all of a user's activities
+      summary: Remove all activity records for a user
       responses:
         '204':
-          description: The activities have been deleted
+          description: The user's activity records were deleted
         '404':
           $ref: '#/components/responses/NotFound'
+
   /api/activities:
     get:
-      tags: [ Activities ]
-      summary: List all activities
+      tags: [Activities]
+      summary: Retrieve all recorded activities
       responses:
         '200':
-          description: This is a list of all activities
+          description: A list of physical activity records
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: '#/components/schemas/Activity'
+
     post:
-      tags: [ Activities ]
-      summary: Add an activity
+      tags: [Activities]
+      summary: Record a new physical activity
       requestBody:
         required: true
         content:
@@ -146,30 +145,32 @@ paths:
               $ref: '#/components/schemas/Activity'
       responses:
         '201':
-          description: The activity has been created
+          description: The activity record was created
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
-          description: The user in userId was not found
+          description: The user identified by userId was not found
 
   /api/activities/{activity-id}:
     parameters:
       - $ref: '#/components/parameters/ActivityIdPath'
+
     get:
-      tags: [ Activities ]
-      summary: Get an activity by id
+      tags: [Activities]
+      summary: Retrieve an activity by ID
       responses:
         '200':
-          description: This is a specific activity
+          description: The requested activity record
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Activity'
         '404':
           $ref: '#/components/responses/NotFound'
+
     patch:
-      tags: [ Activities ]
-      summary: Update some fields of an activity
+      tags: [Activities]
+      summary: Update an existing activity record
       requestBody:
         required: true
         content:
@@ -178,361 +179,110 @@ paths:
               $ref: '#/components/schemas/Activity'
       responses:
         '204':
-          description: The activity has been updated
+          description: The activity record was updated
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
+
     delete:
-      tags: [ Activities ]
-      summary: Delete an activity
+      tags: [Activities]
+      summary: Remove an activity record
       responses:
         '204':
-          description: The activity has been deleted
+          description: The activity record was deleted
         '404':
           $ref: '#/components/responses/NotFound'
+
 components:
   parameters:
     UserIdPath:
       in: path
       name: user-id
-      description: User id path parameter
+      description: Unique identifier of the user
       required: true
       schema:
         type: integer
-        example: 3232
+        example: 1001
+
     ActivityIdPath:
       in: path
       name: activity-id
-      description: Activity id path parameter
+      description: Unique identifier of the activity record
       required: true
       schema:
         type: integer
-        example: 101
+        example: 201
+
     EmailPath:
       in: path
       name: email
-      description: User email path parameter
+      description: Email address used to find a user
       required: true
       schema:
         type: string
         format: email
-        example: joe@soap.com
+        example: alex@example.com
 
   responses:
     BadRequest:
-      description: The request was invalid
+      description: The supplied request data is invalid
+
     NotFound:
-      description: The resource was not found
-    Conflict:
-      description: The email is already in use
+      description: The requested record could not be found
 
   schemas:
     User:
       type: object
+      description: A registered health tracker user
       properties:
         id:
           type: integer
           readOnly: true
-          example: 3232
+          example: 1001
+
         name:
           type: string
-          example: Joe Soap
+          description: Name of the registered user
+          example: Alex Murphy
+
         email:
           type: string
           format: email
-          example: joe@soap.com
+          description: Email address of the user
+          example: alex@example.com
+
     Activity:
       type: object
+      description: A physical activity recorded for a user
       properties:
         id:
           type: integer
           readOnly: true
-          example: 11
+          example: 201
+
         description:
           type: string
-          example: Walking
+          description: Description of the physical activity
+          example: Evening cycling
+
         duration:
           type: number
-          description: Duration in minute
-    example: 19.5
-      calories:
-        type: integer
-        example: 560
-      started:
-        type: string
-        format: date-time
-        example: '2026-12-20T18:20:00Z'
-      userId:
-        type: integer
-        example: 4566
+          description: Duration of the activity in minutes
+          example: 45.5
 
-openapi: 3.0.0
-info:
-  version: 1.0.0
-  title: Health Tracker API
-  description: This API provides endpoints for handling CRUD operations on the Health Tracker data.
-  contact:
-    name: Moumita Das
-    email: 20120254@setu.ie
-servers:
-  - url: http://localhost:7001
-paths:
-  /api/users:
-    get:
-      tags: [Users]
-      summary: List all users
-      responses:
-        '200':
-          description: This is a list of the users in the app
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/User'
-    post:
-      tags: [Users]
-      summary: Add a user to the app
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/User'
-      responses:
-        '201':
-          description: The user has been created
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '409':
-          $ref: '#/components/responses/Conflict'
-
-  /api/users/email/{email}:
-    get:
-      tags: [Users]
-      summary: Get a user by email
-      parameters:
-        - $ref: '#/components/parameters/EmailPath'
-      responses:
-        '200':
-          description: The user with this email
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/User'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /api/users/{user-id}:
-    parameters:                # shared by every method on this path
-      - $ref: '#/components/parameters/UserIdPath'
-    get:
-      tags: [Users]
-      summary: Get a user by id
-      responses:
-        '200':
-          description: This is a specific user in the app
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/User'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    patch:
-      tags: [Users]
-      summary: Update some fields of a user
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/User'
-      responses:
-        '204':
-          description: The user has been updated
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-    delete:
-      tags: [Users]
-      summary: Delete a user
-      responses:
-        '204':
-          description: The user has been deleted
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /api/users/{user-id}/activities:
-    parameters:
-      - $ref: '#/components/parameters/UserIdPath'
-    get:
-      tags: [Activities]
-      summary: List a user's activities
-      responses:
-        '200':
-          description: The user's activities (may be empty)
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Activity'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    delete:
-      tags: [Activities]
-      summary: Delete all of a user's activities
-      responses:
-        '204':
-          description: The activities have been deleted
-        '404':
-          $ref: '#/components/responses/NotFound'
-  /api/activities:
-    get:
-      tags: [ Activities ]
-      summary: List all activities
-      responses:
-        '200':
-          description: This is a list of all activities
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Activity'
-    post:
-      tags: [ Activities ]
-      summary: Add an activity
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Activity'
-      responses:
-        '201':
-          description: The activity has been created
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          description: The user in userId was not found
-
-  /api/activities/{activity-id}:
-    parameters:
-      - $ref: '#/components/parameters/ActivityIdPath'
-    get:
-      tags: [ Activities ]
-      summary: Get an activity by id
-      responses:
-        '200':
-          description: This is a specific activity
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Activity'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    patch:
-      tags: [ Activities ]
-      summary: Update some fields of an activity
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Activity'
-      responses:
-        '204':
-          description: The activity has been updated
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    delete:
-      tags: [ Activities ]
-      summary: Delete an activity
-      responses:
-        '204':
-          description: The activity has been deleted
-        '404':
-          $ref: '#/components/responses/NotFound'
-components:
-  parameters:
-    UserIdPath:
-      in: path
-      name: user-id
-      description: User id path parameter
-      required: true
-      schema:
-        type: integer
-        example: 3232
-    ActivityIdPath:
-      in: path
-      name: activity-id
-      description: Activity id path parameter
-      required: true
-      schema:
-        type: integer
-        example: 101
-    EmailPath:
-      in: path
-      name: email
-      description: User email path parameter
-      required: true
-      schema:
-        type: string
-        format: email
-        example: joe@soap.com
-
-  responses:
-    BadRequest:
-      description: The request was invalid
-    NotFound:
-      description: The resource was not found
-    Conflict:
-      description: The email is already in use
-
-  schemas:
-    User:
-      type: object
-      properties:
-        id:
+        calories:
           type: integer
-          readOnly: true
-          example: 3232
-        name:
-          type: string
-          example: Joe Soap
-        email:
-          type: string
-          format: email
-          example: joe@soap.com
-    Activity:
-      type: object
-      properties:
-        id:
-          type: integer
-          readOnly: true
-          example: 11
-        description:
-          type: string
-          example: Walking
-        duration:
-          type: number
-          description: Duration in minute
-    example: 19.5
-      calories:
-        type: integer
-        example: 560
-      started:
-        type: string
-        format: date-time
-        example: '2026-12-20T18:20:00Z'
-      userId:
-        type: integer
-        example: 4566
+          description: Number of calories burned
+          example: 410
 
+        started:
+          type: string
+          format: date-time
+          description: Date and time when the activity started
+          example: '2026-12-15T17:30:00Z'
+
+        userId:
+          type: integer
+          description: ID of the user who performed the activity
+          example: 1001
