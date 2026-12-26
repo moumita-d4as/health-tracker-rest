@@ -3,18 +3,21 @@
 
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>org.setu</groupId>
+    <groupId>ie.setu</groupId>
     <artifactId>health-tracker-rest</artifactId>
     <version>1.0</version>
     <packaging>jar</packaging>
 
-    <name>org.setu health-tracker-rest</name>
+    <name>ie.setu health-tracker-rest</name>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <kotlin.version>2.5.0-RC2</kotlin.version>
         <kotlin.code.style>official</kotlin.code.style>
         <junit.version>4.13.1</junit.version>
+        <javalin.version>7.2.3</javalin.version>
+        <slf4j.version>2.0.19</slf4j.version>
+        <jackson.version>2.20.0</jackson.version>
     </properties>
 
     <dependencies>
@@ -34,6 +37,28 @@
             <artifactId>junit</artifactId>
             <version>${junit.version}</version>
             <scope>test</scope>
+        </dependency>
+        <!-- Javalin REST service -->
+        <dependency>
+            <groupId>io.javalin</groupId>
+            <artifactId>javalin</artifactId>
+            <version>${javalin.version}</version>
+        </dependency>
+        <!-- Enable logging support for Javalin -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
+            <version>${slf4j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>${jackson.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.module</groupId>
+            <artifactId>jackson-module-kotlin</artifactId>
+            <version>${jackson.version}</version>
         </dependency>
     </dependencies>
 
