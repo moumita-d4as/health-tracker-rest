@@ -19,9 +19,9 @@ import ie.setu.utils.jsonNodeToObject
 import ie.setu.utils.jsonToObject
 import kong.unirest.core.HttpResponse
 import kong.unirest.core.JsonNode
-import org.jetbrain****posed.sql.Database
-import org.jetbrain****posed.sql.SchemaUtils
-import org.jetbrain****posed.sql.transactions.transaction
+import org.jetbrains.exposed.sql.Database
+import org.jetbrains.exposed.sql.SchemaUtils
+import org.jetbrains.exposed.sql.transactions.transaction
 import org.junit.jupiter.api.*
 import org.junit.jupiter.api.Assertions.assertEquals
 import kong.unirest.core.Unirest
@@ -234,7 +234,7 @@ class HealthTrackerControllerTest {
         }
 
         @Test
-        fun `get all activities by user id when user and activitie****ists returns 200 response`() {
+        fun `get all activities by user id when user and activities.exists returns 200 response`() {
             val addedUser : User = jsonToObject(addUser(validName, validEmail).body.toString())
             addActivity(
                 activities[0].description, activities[0].duration,
@@ -255,7 +255,7 @@ class HealthTrackerControllerTest {
         }
 
         @Test
-        fun `get all activities by user id when no activitie****ist returns 404 response`() {
+        fun `get all activities by user id when no activities.exist returns 404 response`() {
             val addedUser : User = jsonToObject(addUser(validName, validEmail).body.toString())
 
             val response = retrieveActivitiesByUserId(addedUser.id)

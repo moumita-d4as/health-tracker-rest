@@ -5,6 +5,8 @@ import ie.setu.utils.jsonObjectMapper
 import io.javalin.Javalin
 import io.javalin.config.JavalinConfig
 import io.javalin.json.JavalinJackson
+import io.javalin.plugin.bundled.JavalinVuePlugin
+import io.javalin.vue.VueComponent
 
 class ServerConfig {
 
@@ -14,6 +16,12 @@ class ServerConfig {
             config.jsonMapper(
                 JavalinJackson(jsonObjectMapper())
             )
+            config.registerPlugin(
+                JavalinVuePlugin { vue ->
+                    vue.vueInstanceNameInJs = "app"
+                }
+            )
+            config.staticFiles.add("/META-INF/resources")
             config.routes.exception(Exception::class.java) { e, ctx ->
                 e.printStackTrace()
             }
@@ -47,5 +55,12 @@ class ServerConfig {
         config.routes.get("/api/activities/{activity-id}", HealthTrackerController::getActivityByActivityId)
         config.routes.delete("/api/activities/{activity-id}", HealthTrackerController::deleteActivityByActivityId)
         config.routes.patch("/api/activities/{activity-id}", HealthTrackerController::updateActivity)
+
+        config.routes.get("/", VueComponent("<home-page></home-page>"))
+        config.routes.get("/users", VueComponent("<user-overview></user-overview>"))
+        config.routes.get("/users/{user-id}", VueComponent("<user-profile></user-profile>"))
+        config.routes.get("/users/{user-id}/activities", VueComponent("<user-activity-overview></user-activity-overview>"))
+        config.routes.get("/activities", VueComponent("<activity-overview></activity-overview>"))
+        config.routes.get("/activities/{activity-id}", VueComponent("<activity-profile></activity-profile>"))
     }
 }
