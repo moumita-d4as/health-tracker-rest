@@ -29,6 +29,8 @@ jobs:
 
       - name: OpenShift Client Installer
         uses: redhat-actions/oc-installer@v1.2
+        with:
+          oc: "4"
 
       - name: Log in to OpenShift
         env:
