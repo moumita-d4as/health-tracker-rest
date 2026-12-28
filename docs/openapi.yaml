@@ -11,7 +11,7 @@ info:
     email: 20120254@setu.ie
 
 servers:
-  - url: http://localhost:8080
+  - url: http://localhost:7001
 
 paths:
   /api/users:
@@ -27,6 +27,8 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/User'
+        '404':
+          description: No users were found
 
     post:
       tags: [Users]
@@ -38,22 +40,29 @@ paths:
             schema:
               $ref: '#/components/schemas/User'
       responses:
-        '200':
-          description: A new user profile has been registered
-
-  /api/users/email/{email}:
-    get:
-      tags: [Users]
-      summary: Find a user using their email address
-      parameters:
-        - $ref: '#/components/parameters/EmailPath'
-      responses:
-        '200':
-          description: The matching user profile or an empty body if no user is found
+        '201':
+          description: The user profile was created
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
+
+  /api/users/email/{email}:
+    parameters:
+      - $ref: '#/components/parameters/EmailPath'
+
+    get:
+      tags: [Users]
+      summary: Find a user using their email address
+      responses:
+        '200':
+          description: The matching user profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: No matching user was found
 
   /api/users/{user-id}:
     parameters:
@@ -64,11 +73,13 @@ paths:
       summary: Retrieve a user profile by ID
       responses:
         '200':
-          description: The matching user profile or an empty body if no user is found
+          description: The requested user profile
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
+        '404':
+          description: User not found
 
     patch:
       tags: [Users]
@@ -80,15 +91,19 @@ paths:
             schema:
               $ref: '#/components/schemas/User'
       responses:
-        '200':
-          description: The user update request has been processed
+        '204':
+          description: The user profile was updated
+        '404':
+          description: User not found
 
     delete:
       tags: [Users]
       summary: Remove a registered user
       responses:
-        '200':
-          description: The user removal request has been processed
+        '204':
+          description: The user profile was deleted
+        '404':
+          description: User not found
 
   /api/users/{user-id}/activities:
     parameters:
@@ -99,20 +114,24 @@ paths:
       summary: Retrieve activities recorded for a user
       responses:
         '200':
-          description: The user's activity records or an empty body if none are found
+          description: A list of the user's activity records
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: '#/components/schemas/Activity'
+        '404':
+          description: The user or their activity records were not found
 
     delete:
       tags: [Activities]
       summary: Remove all activity records for a user
       responses:
-        '200':
-          description: The user's activity removal request has been processed
+        '204':
+          description: The user's activity records were deleted
+        '404':
+          description: No matching activity records were found
 
   /api/activities:
     get:
@@ -127,6 +146,8 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Activity'
+        '404':
+          description: No activities were found
 
     post:
       tags: [Activities]
@@ -138,12 +159,14 @@ paths:
             schema:
               $ref: '#/components/schemas/Activity'
       responses:
-        '200':
-          description: The activity creation request has been processed
+        '201':
+          description: The activity record was created
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Activity'
+        '404':
+          description: The user identified by userId was not found
 
   /api/activities/{activity-id}:
     parameters:
@@ -154,15 +177,17 @@ paths:
       summary: Retrieve an activity record by ID
       responses:
         '200':
-          description: The matching activity or an empty body if no activity is found
+          description: The requested activity record
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Activity'
+        '404':
+          description: Activity not found
 
     patch:
       tags: [Activities]
-      summary: Update an activity record using all fields
+      summary: Update an existing activity record
       requestBody:
         required: true
         content:
@@ -171,16 +196,18 @@ paths:
               $ref: '#/components/schemas/Activity'
       responses:
         '204':
-          description: The activity record has been updated
-        '200':
-          description: No matching activity was found and no changes were made
+          description: The activity record was updated
+        '404':
+          description: Activity not found
 
     delete:
       tags: [Activities]
       summary: Remove an activity record by ID
       responses:
-        '200':
-          description: The activity removal request has been processed
+        '204':
+          description: The activity record was deleted
+        '404':
+          description: Activity not found
 
 components:
   parameters:

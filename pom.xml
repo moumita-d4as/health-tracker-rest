@@ -22,6 +22,7 @@
         <exposed-version>0.61.0</exposed-version>
         <postresql-version>42.7.7</postresql-version>
         <openshift-maven-plugin.version>1.18.1</openshift-maven-plugin.version>
+        <unirest-object-mappers-gson.version>4.2.9</unirest-object-mappers-gson.version>
     </properties>
 
     <dependencies>
@@ -36,13 +37,11 @@
             <version>${kotlin.version}</version>
             <scope>test</scope>
         </dependency>
-        <!-- Javalin REST service -->
         <dependency>
             <groupId>io.javalin</groupId>
             <artifactId>javalin</artifactId>
             <version>${javalin.version}</version>
         </dependency>
-        <!-- Enable logging support for Javalin -->
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-simple</artifactId>
@@ -58,42 +57,37 @@
             <artifactId>jackson-module-kotlin</artifactId>
             <version>${jackson.version}</version>
         </dependency>
-        <!-- Jetbrains exposed dependencies -->
         <dependency>
-            <groupId>org.jetbrains.exposed</groupId>
+            <groupId>org.jetbrain****posed</groupId>
             <artifactId>exposed-core</artifactId>
             <version>${exposed-version}</version>
         </dependency>
         <dependency>
-            <groupId>org.jetbrains.exposed</groupId>
+            <groupId>org.jetbrain****posed</groupId>
             <artifactId>exposed-jdbc</artifactId>
             <version>${exposed-version}</version>
             <scope>runtime</scope>
         </dependency>
         <dependency>
-            <groupId>org.jetbrains.exposed</groupId>
+            <groupId>org.jetbrain****posed</groupId>
             <artifactId>exposed-dao</artifactId>
             <version>${exposed-version}</version>
         </dependency>
-        <!-- postgres driver -->
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <version>${postresql-version}</version>
         </dependency>
-        <!-- kotlin logging -->
         <dependency>
             <groupId>io.github.oshai</groupId>
             <artifactId>kotlin-logging-jvm</artifactId>
             <version>7.0.0</version>
         </dependency>
-        <!-- for openshift -->
         <dependency>
             <groupId>org.eclipse.jkube</groupId>
             <artifactId>openshift-maven-plugin</artifactId>
             <version>${openshift-maven-plugin.version}</version>
         </dependency>
-        <!-- JUnit 5 -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-engine</artifactId>
@@ -122,11 +116,21 @@
             <artifactId>jackson-datatype-jsr310</artifactId>
             <version>${jackson.version}</version>
         </dependency>
-        <!-- Exposed Joda datetime column type -->
         <dependency>
-            <groupId>org.jetbrains.exposed</groupId>
+            <groupId>org.jetbrain****posed</groupId>
             <artifactId>exposed-jodatime</artifactId>
             <version>${exposed-version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.konghq</groupId>
+            <artifactId>unirest-java-core</artifactId>
+            <version>4.10.1</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.konghq</groupId>
+            <artifactId>unirest-object-mappers-gson</artifactId>
+            <version>${unirest-object-mappers-gson.version}</version>
         </dependency>
     </dependencies>
 
