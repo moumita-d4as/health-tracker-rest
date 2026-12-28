@@ -2,18 +2,16 @@ openapi: 3.0.0
 
 info:
   version: 1.0.0
-  title: Health Tracker REST API
+  title: Health Tracker API
   description: >
-    This API manages health tracker user profiles and physical activity
-    records. It supports creating, retrieving, updating and deleting
-    records, including activity duration and calorie information.
+    A REST API for managing health tracker users and their physical
+    activity records, including duration, calories burned and start times.
   contact:
     name: Moumita Das
     email: 20120254@setu.ie
 
 servers:
-  - url: http://localhost:7001
-    description: Local development server
+  - url: http://localhost:8080
 
 paths:
   /api/users:
@@ -22,7 +20,7 @@ paths:
       summary: Retrieve all registered users
       responses:
         '200':
-          description: A list of registered user profiles
+          description: A collection of registered user profiles
           content:
             application/json:
               schema:
@@ -41,17 +39,17 @@ paths:
               $ref: '#/components/schemas/User'
       responses:
         '200':
-          description: The user profile was created
+          description: A new user profile has been registered
 
   /api/users/email/{email}:
     get:
       tags: [Users]
-      summary: Find a user by email address
+      summary: Find a user using their email address
       parameters:
         - $ref: '#/components/parameters/EmailPath'
       responses:
         '200':
-          description: The user matching the supplied email address
+          description: The matching user profile or an empty body if no user is found
           content:
             application/json:
               schema:
@@ -63,10 +61,10 @@ paths:
 
     get:
       tags: [Users]
-      summary: Retrieve a user by ID
+      summary: Retrieve a user profile by ID
       responses:
         '200':
-          description: The requested user profile
+          description: The matching user profile or an empty body if no user is found
           content:
             application/json:
               schema:
@@ -83,14 +81,14 @@ paths:
               $ref: '#/components/schemas/User'
       responses:
         '200':
-          description: The user update request was processed
+          description: The user update request has been processed
 
     delete:
       tags: [Users]
-      summary: Remove a user profile
+      summary: Remove a registered user
       responses:
         '200':
-          description: The user deletion request was processed
+          description: The user removal request has been processed
 
   /api/users/{user-id}/activities:
     parameters:
@@ -98,27 +96,23 @@ paths:
 
     get:
       tags: [Activities]
-      summary: Retrieve activity records for a user
+      summary: Retrieve activities recorded for a user
       responses:
         '200':
-          description: A list of the user's activities
+          description: The user's activity records or an empty body if none are found
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: '#/components/schemas/Activity'
-        '404':
-          $ref: '#/components/responses/NotFound'
 
     delete:
       tags: [Activities]
       summary: Remove all activity records for a user
       responses:
-        '204':
-          description: The user's activity records were deleted
-        '404':
-          $ref: '#/components/responses/NotFound'
+        '200':
+          description: The user's activity removal request has been processed
 
   /api/activities:
     get:
@@ -126,7 +120,7 @@ paths:
       summary: Retrieve all recorded activities
       responses:
         '200':
-          description: A list of physical activity records
+          description: A collection of physical activity records
           content:
             application/json:
               schema:
@@ -144,12 +138,12 @@ paths:
             schema:
               $ref: '#/components/schemas/Activity'
       responses:
-        '201':
-          description: The activity record was created
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          description: The user identified by userId was not found
+        '200':
+          description: The activity creation request has been processed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Activity'
 
   /api/activities/{activity-id}:
     parameters:
@@ -157,20 +151,18 @@ paths:
 
     get:
       tags: [Activities]
-      summary: Retrieve an activity by ID
+      summary: Retrieve an activity record by ID
       responses:
         '200':
-          description: The requested activity record
+          description: The matching activity or an empty body if no activity is found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Activity'
-        '404':
-          $ref: '#/components/responses/NotFound'
 
     patch:
       tags: [Activities]
-      summary: Update an existing activity record
+      summary: Update an activity record using all fields
       requestBody:
         required: true
         content:
@@ -179,27 +171,23 @@ paths:
               $ref: '#/components/schemas/Activity'
       responses:
         '204':
-          description: The activity record was updated
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
+          description: The activity record has been updated
+        '200':
+          description: No matching activity was found and no changes were made
 
     delete:
       tags: [Activities]
-      summary: Remove an activity record
+      summary: Remove an activity record by ID
       responses:
-        '204':
-          description: The activity record was deleted
-        '404':
-          $ref: '#/components/responses/NotFound'
+        '200':
+          description: The activity removal request has been processed
 
 components:
   parameters:
     UserIdPath:
       in: path
       name: user-id
-      description: Unique identifier of the user
+      description: Unique identifier of the registered user
       required: true
       schema:
         type: integer
@@ -217,24 +205,17 @@ components:
     EmailPath:
       in: path
       name: email
-      description: Email address used to find a user
+      description: Email address used to locate a user profile
       required: true
       schema:
         type: string
         format: email
         example: alex@example.com
 
-  responses:
-    BadRequest:
-      description: The supplied request data is invalid
-
-    NotFound:
-      description: The requested record could not be found
-
   schemas:
     User:
       type: object
-      description: A registered health tracker user
+      description: A registered health tracker user profile
       properties:
         id:
           type: integer
@@ -249,12 +230,12 @@ components:
         email:
           type: string
           format: email
-          description: Email address of the user
+          description: Email address associated with the user profile
           example: alex@example.com
 
     Activity:
       type: object
-      description: A physical activity recorded for a user
+      description: A physical activity recorded by a health tracker user
       properties:
         id:
           type: integer
@@ -263,26 +244,26 @@ components:
 
         description:
           type: string
-          description: Description of the physical activity
+          description: Details of the physical activity
           example: Evening cycling
 
         duration:
           type: number
-          description: Duration of the activity in minutes
+          description: Length of the activity in minutes
           example: 45.5
 
         calories:
           type: integer
-          description: Number of calories burned
+          description: Number of calories burned during the activity
           example: 410
 
         started:
           type: string
           format: date-time
-          description: Date and time when the activity started
+          description: Date and time when the activity began
           example: '2026-12-15T17:30:00Z'
 
         userId:
           type: integer
-          description: ID of the user who performed the activity
+          description: Identifier of the user who performed the activity
           example: 1001
