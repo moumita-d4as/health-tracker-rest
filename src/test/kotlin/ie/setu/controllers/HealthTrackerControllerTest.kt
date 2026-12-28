@@ -234,7 +234,7 @@ class HealthTrackerControllerTest {
         }
 
         @Test
-        fun `get all activities by user id when user and activities.exists returns 200 response`() {
+        fun `get all activities by user id when user and activities exists returns 200 response`() {
             val addedUser : User = jsonToObject(addUser(validName, validEmail).body.toString())
             addActivity(
                 activities[0].description, activities[0].duration,
@@ -255,7 +255,7 @@ class HealthTrackerControllerTest {
         }
 
         @Test
-        fun `get all activities by user id when no activities.exist returns 404 response`() {
+        fun `get all activities by user id when no activities exist returns 404 response`() {
             val addedUser : User = jsonToObject(addUser(validName, validEmail).body.toString())
 
             val response = retrieveActivitiesByUserId(addedUser.id)

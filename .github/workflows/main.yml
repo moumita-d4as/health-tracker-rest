@@ -1,9 +1,10 @@
-name: Build and Deploy to OpenShift
+name: Build, Test and Deploy to OpenShift
 
 on:
   push:
     branches:
       - master
+  pull_request:
 
 jobs:
   build-deploy:
@@ -11,7 +12,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -24,27 +25,32 @@ jobs:
         with:
           maven-version: 3.8.2
 
-      - name: Build the application with Maven
-        run: mvn clean package -DskipTests
+      - name: Run the tests and build the application
+        run: mvn -B clean package
 
       - name: OpenShift Client Installer
+        if: github.event_name == 'push'
         uses: redhat-actions/openshift-tools-installer@v3
         with:
           oc: "4"
 
       - name: Log in to OpenShift
+        if: github.event_name == 'push'
         env:
           OPENSHIFT_API_URL: ${{ secrets.OPENSHIFT_API_URL }}
           OPENSHIFT_TOKEN: ${{ secrets.OPENSHIFT_TOKEN }}
         run: |
           oc login $OPENSHIFT_API_URL --token=$OPENSHIFT_TOKEN --insecure-skip-tls-verify=true
       - name: Set project to agile-26-moumita-das
+        if: github.event_name == 'push'
         run: |
           oc project agile-26-moumita-das
       - name: Build and deploy the app to OpenShift
+        if: github.event_name == 'push'
         run: |
           oc start-build health-tracker-rest --from-dir=target/ --follow
 
       - name: Check deployment status
+        if: github.event_name == 'push'
         run: |
           oc rollout status deployment/health-tracker-rest
