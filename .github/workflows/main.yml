@@ -28,7 +28,7 @@ jobs:
         run: mvn clean package -DskipTests
 
       - name: OpenShift Client Installer
-        uses: redhat-actions/oc-installer@v1.2
+        uses: redhat-actions/openshift-tools-installer@v3
         with:
           oc: "4"
 
