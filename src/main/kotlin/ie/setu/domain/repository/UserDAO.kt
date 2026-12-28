@@ -3,12 +3,12 @@ package ie.setu.domain.repository
 import ie.setu.domain.User
 import ie.setu.domain.db.Users
 import ie.setu.utils.mapToUser
-import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
-import org.jetbrains.exposed.sql.deleteWhere
-import org.jetbrains.exposed.sql.insert
-import org.jetbrains.exposed.sql.selectAll
-import org.jetbrains.exposed.sql.transactions.transaction
-import org.jetbrains.exposed.sql.update
+import org.jetbrain****posed.sql.SqlExpressionBuilder.eq
+import org.jetbrain****posed.sql.deleteWhere
+import org.jetbrain****posed.sql.insert
+import org.jetbrain****posed.sql.selectAll
+import org.jetbrain****posed.sql.transactions.transaction
+import org.jetbrain****posed.sql.update
 
 class UserDAO {
 
@@ -29,12 +29,12 @@ class UserDAO {
         }
     }
 
-    fun save(user: User) {
-        transaction {
+    fun save(user: User): Int? {
+        return transaction {
             Users.insert {
                 it[name] = user.name
                 it[email] = user.email
-            }
+            } get Users.id
         }
     }
 
@@ -52,8 +52,8 @@ class UserDAO {
         }
     }
 
-    fun update(id: Int, user: User) {
-        transaction {
+    fun update(id: Int, user: User): Int {
+        return transaction {
             Users.update({ Users.id eq id }) {
                 it[name] = user.name
                 it[email] = user.email
